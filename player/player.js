@@ -9,6 +9,8 @@
      lại video); trả lời đúng -> lưu ngay
    - Bài thi cuối: tùy chỉnh theo khóa (số câu, thời gian, hiện đáp án,
      điểm đạt, số lượt); hết lượt -> khóa bài thi, liên hệ L&OD
+   - Mã thi lại (retake.js): L&OD cấp mã theo mã học viên; nhập đúng mã thì
+     tính như đã xem hết video và được lại đủ lượt thi
    - Tài liệu PDF theo từng video (không bắt buộc): xem song song khi video
      đang chạy, không có nút tải/in, ẩn khi làm bài thi
    - Chương (không bắt buộc): danh sách dưới video, bấm để nhảy tới đoạn đó;
@@ -53,7 +55,8 @@
   // v: [đã xem xa nhất (giây), vị trí lần cuối, xong 0/1] cho từng video
   // p: id các pop-up đã trả lời đúng · a: số lượt thi đã dùng
   // s: điểm cao nhất (-1 = chưa thi) · q: 0 chưa xong, 1 đạt, 2 hết lượt
-  var S = { v: [], p: [], a: 0, s: -1, q: 0 };
+  // r: lần cấp mã thi lại cao nhất đã dùng (0 = chưa dùng)
+  var S = { v: [], p: [], a: 0, s: -1, q: 0, r: 0 };
   var startedAt = Date.now();
   var view = 0;            // số thứ tự video, hoặc "quiz"
   var curRate = 1;
@@ -62,6 +65,7 @@
   var docOpen = false;     // học viên đang mở tài liệu: sang bài sau (có tài liệu) thì mở sẵn
 
   SCORM.start(C.id);
+  var STUDENT = SCORM.get("cmi.core.student_id");   // mã học viên Workday gửi vào, dùng cho mã thi lại
   load();
 
   function load() {
@@ -69,7 +73,7 @@
     if (raw) { try { var o = JSON.parse(raw); if (o && o.v) S = o; } catch (e) {} }
     for (var i = 0; i < VIDEOS.length; i++) if (!S.v[i]) S.v[i] = [0, 0, 0];
     S.v.length = VIDEOS.length;
-    S.p = S.p || []; S.a = S.a || 0; S.s = (S.s === undefined) ? -1 : S.s; S.q = S.q || 0;
+    S.p = S.p || []; S.a = S.a || 0; S.s = (S.s === undefined) ? -1 : S.s; S.q = S.q || 0; S.r = S.r || 0;
     // Lượt cuối bị bỏ dở (rời trang khi đang thi) cũng tính là đã dùng
     if (HAS_QUIZ && S.q === 0 && S.a >= SET.maxAttempts) S.q = 2;
 
@@ -86,7 +90,7 @@
     var now = Date.now();
     if (!force && now - lastSave < 10000) return;
     lastSave = now;
-    var compact = { v: S.v.map(function (x) { return [Math.round(x[0]), Math.round(x[1]), x[2]]; }), p: S.p, a: S.a, s: S.s, q: S.q };
+    var compact = { v: S.v.map(function (x) { return [Math.round(x[0]), Math.round(x[1]), x[2]]; }), p: S.p, a: S.a, s: S.s, q: S.q, r: S.r };
     SCORM.set("cmi.suspend_data", JSON.stringify(compact));
     SCORM.set("cmi.core.lesson_location", String(view));
     SCORM.commit();
@@ -162,6 +166,16 @@
         '<span>Bài kiểm tra cuối khóa<span class="meta">' + meta + "</span></span></button></li>";
     }
     $("tocList").innerHTML = h;
+    // Học viên được L&OD đăng ký lại (dữ liệu cũ bị xóa) nhập mã thi lại ở đây, khỏi xem lại video
+    var rl = $("retakeLink");
+    if (canRetake() && S.q === 0 && !allVideosDone()) {
+      if (!rl) {
+        rl = document.createElement("button"); rl.id = "retakeLink"; rl.className = "retake-link";
+        rl.textContent = "Đã có mã thi lại? Nhập tại đây";
+        rl.onclick = function () { $("toc").classList.remove("open"); openRetakeDialog(); };
+        $("tocList").parentNode.appendChild(rl);
+      }
+    } else if (rl) rl.parentNode.removeChild(rl);
     Array.prototype.forEach.call($("tocList").querySelectorAll("button"), function (b) {
       b.onclick = function () { var t = b.getAttribute("data-i"); go(t === "quiz" ? "quiz" : parseInt(t, 10)); $("toc").classList.remove("open"); };
     });
@@ -537,7 +551,8 @@
     if (S.q === 2) {
       $("main").innerHTML = head + '<div class="result"><div class="big no">' + Math.max(0, S.s) + '</div>' +
         "<p><b>Bạn đã dùng hết " + SET.maxAttempts + " lượt làm bài.</b></p></div>" +
-        '<div class="contact">' + esc(SET.contact) + "</div>";
+        '<div class="contact">' + esc(SET.contact) + "</div>" + retakeForm();
+      bindRetake();
       return;
     }
 
@@ -618,7 +633,7 @@
       "<p><b>" + right + "/" + N_Q + " câu đúng · " + (passed ? "ĐẠT" : "CHƯA ĐẠT") + "</b></p>" +
       '<p class="sub">' + (passed ? "Chúc mừng! Khóa học đã hoàn thành. Giấy chứng nhận sẽ có trên Workday." :
         left > 0 ? "Điểm đạt là " + SET.passScore + "%. Bạn còn " + left + " lượt làm bài." : "Bạn đã dùng hết " + SET.maxAttempts + " lượt làm bài.") + "</p></div>";
-    if (!passed && left <= 0) h += '<div class="contact">' + esc(SET.contact) + "</div>";
+    if (!passed && left <= 0) h += '<div class="contact">' + esc(SET.contact) + "</div>" + retakeForm();
 
     if (SET.showAnswers) {
       h += '<h3 style="color:var(--navy);margin-top:22px">Xem lại bài làm</h3>';
@@ -636,6 +651,61 @@
     window.scrollTo(0, 0);
     if ($("retry")) $("retry").onclick = function () { renderQuiz(); };
     if ($("rewatch")) $("rewatch").onclick = function () { go(0); };
+    if ($("rtGo")) bindRetake();
+  }
+
+  // ---------------------------------------------------------------- mã thi lại
+  // Hết lượt: học viên gửi mã học viên + mã khóa cho L&OD, L&OD tạo mã trên Builder (ma-thi-lai.html).
+  // Mã đúng -> tính như đã xem hết video (kể cả khi L&OD đăng ký lại, dữ liệu cũ bị xóa) và được lại đủ lượt.
+  function canRetake() { return HAS_QUIZ && !!STUDENT && !!window.RETAKE; }
+
+  function retakeForm() {
+    var ids = '<div class="retake-ids"><span>Mã học viên: <b id="rtStudent">' + esc(STUDENT || "(không đọc được)") + "</b></span>" +
+      '<span>Mã khóa: <b id="rtCourse">' + esc(C.id) + "</b></span></div>";
+    if (!canRetake()) return '<div class="retake"><p>Khi liên hệ, gửi kèm:</p>' + ids + "</div>";
+    return '<div class="retake"><p>Khi liên hệ, gửi kèm (hoặc chụp màn hình này):</p>' + ids +
+      '<label for="rtCode">Đã có mã thi lại?</label><div class="retake-row">' +
+      '<input id="rtCode" autocomplete="off" spellcheck="false" maxlength="12" placeholder="VD: K7P-3QX">' +
+      '<button class="btn primary" id="rtGo">Xác nhận</button></div><div class="retake-msg" id="rtMsg"></div></div>';
+  }
+
+  function bindRetake(onDone) {
+    var input = $("rtCode");
+    if (!input) return;
+    function submit() {
+      var n = RETAKE.check(input.value, C.id, STUDENT, S.r);
+      if (n > 0) { applyRetake(n); if (onDone) onDone(); return; }
+      $("rtMsg").textContent = n < 0 ? "Mã này đã được dùng. Liên hệ L&OD để nhận mã mới." :
+        "Mã không đúng. Kiểm tra lại hoặc liên hệ L&OD.";
+      input.focus(); input.select();
+    }
+    $("rtGo").onclick = submit;
+    input.onkeydown = function (e) { if (e.key === "Enter") submit(); };
+  }
+
+  function applyRetake(n) {
+    VIDEOS.forEach(function (v, i) { var x = S.v[i]; x[2] = 1; x[0] = Math.max(x[0], v.duration || 0); });
+    POPUPS.forEach(function (p) { if (S.p.indexOf(p.id) < 0) S.p.push(p.id); });
+    S.a = 0; S.q = 0; S.r = n;
+    SCORM.set("cmi.core.lesson_status", "incomplete");
+    save(true);
+    go("quiz");
+    toast("Đã mở lại bài kiểm tra. Bạn có " + SET.maxAttempts + " lượt làm bài.");
+  }
+
+  function openRetakeDialog() {
+    if (vid && !vid.paused) vid.pause();
+    var back = document.createElement("div");
+    back.className = "dlg-back"; back.id = "retakeDlg";
+    back.innerHTML = '<div class="dlg" role="dialog" aria-label="Nhập mã thi lại"><h3>Nhập mã thi lại</h3>' +
+      '<p class="sub">Dùng khi L&amp;OD đã cấp mã thi lại cho bạn. Nhập đúng mã thì vào thẳng bài kiểm tra, không cần xem lại video.</p>' +
+      retakeForm() + '<div class="next-row"><button class="btn" id="rtClose">Đóng</button></div></div>';
+    document.body.appendChild(back);
+    function close() { if (back.parentNode) back.parentNode.removeChild(back); }
+    $("rtClose").onclick = close;
+    back.onclick = function (e) { if (e.target === back) close(); };
+    bindRetake(close);
+    $("rtCode").focus();
   }
 
   // ---------------------------------------------------------------- kết thúc phiên
