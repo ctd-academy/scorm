@@ -37,7 +37,7 @@
     showAnswers: !!D.showAnswers,
     maxSpeed: Math.min(2, num(D.maxSpeed, 2)),
     // course.js luôn có nội dung liên hệ (mặc định ở builder/src/defaults.json); câu dưới chỉ để phòng hờ
-    contact: D.contact || "Bạn đã dùng hết lượt làm bài. Vui lòng liên hệ L&OD để được hỗ trợ đăng ký lại."
+    contact: D.contact || "Bạn đã dùng hết lượt làm bài. Vui lòng liên hệ L&OD để được cấp mã thi lại."
   };
   var REF = !!D.reference;  // khóa Tham khảo
   var VIDEOS = C.videos || [];
@@ -580,7 +580,7 @@
     if (S.q === 2) {
       $("main").innerHTML = head + '<div class="result"><div class="big no">' + Math.max(0, S.s) + '</div>' +
         "<p><b>Bạn đã dùng hết " + SET.maxAttempts + " lượt làm bài.</b></p></div>" +
-        '<div class="contact">' + esc(SET.contact) + "</div>" + retakeForm();
+        lockedBox();
       bindRetake();
       return;
     }
@@ -729,7 +729,7 @@
       "<p><b>" + right + "/" + N_Q + " câu đúng · " + (passed ? "ĐẠT" : "CHƯA ĐẠT") + "</b></p>" +
       '<p class="sub">' + (passed ? "Chúc mừng! Khóa học đã hoàn thành. Giấy chứng nhận sẽ có trên Workday." :
         left > 0 ? "Điểm đạt là " + SET.passScore + "%. Bạn còn " + left + " lượt làm bài." : "Bạn đã dùng hết " + SET.maxAttempts + " lượt làm bài.") + "</p></div>";
-    if (!passed && left <= 0) h += '<div class="contact">' + esc(SET.contact) + "</div>" + retakeForm();
+    if (!passed && left <= 0) h += lockedBox();
 
     if (SET.showAnswers) {
       h += '<h3 style="color:var(--navy);margin-top:22px">Xem lại bài làm</h3>';
@@ -753,16 +753,22 @@
   }
 
   // ---------------------------------------------------------------- mã thi lại
-  // Hết lượt: học viên gửi mã học viên + mã khóa cho L&OD, L&OD tạo mã trên Builder (ma-thi-lai.html).
+  // Hết lượt: học viên chụp màn hình (mã nhân viên + mã khóa) gửi L&OD, L&OD tạo mã trên Builder (ma-thi-lai.html).
   // Mã đúng -> tính như đã xem hết video (kể cả khi L&OD đăng ký lại, dữ liệu cũ bị xóa) và được lại đủ lượt.
   function canRetake() { return HAS_QUIZ && !!STUDENT && !!window.RETAKE; }
 
+  // Hết lượt: 1 khung có đủ câu liên hệ + nhắc chụp màn hình + 2 mã, để 1 tấm ảnh chụp là L&OD có đủ thông tin
+  function lockedBox() {
+    return '<div class="contact" id="lockedBox"><p>' + esc(SET.contact) + "</p>" +
+      '<p class="shot">📸 Vui lòng chụp màn hình này và gửi cho L&amp;OD để được cấp mã thi lại.</p>' +
+      '<div class="retake-ids"><span>Mã nhân viên: <b id="rtStudent">' + esc(STUDENT || "(không đọc được)") + "</b></span>" +
+      '<span>Mã khóa: <b id="rtCourse">' + esc(C.id) + "</b></span></div></div>" + retakeForm();
+  }
+
+  // Ô nhập mã thi lại (màn hết lượt và hộp nhập mã ở mục lục)
   function retakeForm() {
-    var ids = '<div class="retake-ids"><span>Mã nhân viên: <b id="rtStudent">' + esc(STUDENT || "(không đọc được)") + "</b></span>" +
-      '<span>Mã khóa: <b id="rtCourse">' + esc(C.id) + "</b></span></div>";
-    if (!canRetake()) return '<div class="retake"><p>Khi liên hệ, gửi kèm:</p>' + ids + "</div>";
-    return '<div class="retake"><p>Khi liên hệ, gửi kèm (hoặc chụp màn hình này):</p>' + ids +
-      '<label for="rtCode">Đã có mã thi lại?</label><div class="retake-row">' +
+    if (!canRetake()) return "";
+    return '<div class="retake"><label for="rtCode">Đã có mã thi lại?</label><div class="retake-row">' +
       '<input id="rtCode" autocomplete="off" spellcheck="false" maxlength="12" placeholder="VD: K7P-3QX">' +
       '<button class="btn primary" id="rtGo">Xác nhận</button></div><div class="retake-msg" id="rtMsg"></div></div>';
   }

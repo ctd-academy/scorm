@@ -134,5 +134,5 @@ Quy tắc đọc Excel: xem `readCourse()` trong `builder/src/course.js`. Dòng 
 
 - ✅ Repo team: `ctd-academy/scorm` · Host: GitHub Pages
 - ✅ Logo: `brand/coteccons-logo-white.png` (trên nền navy, Player dùng `player/logo.png`) và `brand/coteccons-logo-color.png` (trên nền sáng, dùng cho giao diện Builder)
-- ✅ Liên hệ L&OD: Mr. Minh (minhvt02@coteccons.vn) hoặc cta@coteccons.vn
+- ✅ Liên hệ L&OD: Mr. Minh (minhvt01@coteccons.vn) hoặc cta@coteccons.vn
 - Một khóa thật (thư mục video + bộ câu hỏi) để pilot: nằm trên máy Alex
