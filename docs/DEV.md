@@ -59,6 +59,7 @@ Các file khác trong `builder/src/`:
 - `builder/huong-dan.html` (+ `src/guide.js`, `src/guide.css`): trang hướng dẫn cho trainer, mở từ nút "📖 Hướng dẫn" ở đầu Builder. Là trang thứ 2 của Vite (khai báo trong `vite.config.js`). **Đổi giao diện Builder, cột Excel, thông báo lỗi hoặc luật học thì sửa trang này cho khớp.** Trang đi từ đơn giản tới chi tiết: 4 bước lớn → bấm từng bước xem việc cần làm → "Tra cứu khi cần" (đóng sẵn). Khi in, mọi mục tự mở ra
 - `popups.js`: bước 2, phát video và bấm lấy mốc pop-up
 - `preview.js`: bước 4, chạy Player thật trong khung
+- `builder/ma-thi-lai.html` (+ `src/retake-page.js`): trang tạo mã thi lại cho L&OD, mở từ nút "🔑 Mã thi lại". Là trang thứ 3 của Vite. Công thức tạo mã nằm ở `player/retake.js` (dùng chung với Player), trang nạp bản chép `public/player/retake.js`
 - `util.js`: hàm nhỏ dùng chung; `defaults.json`: nội dung mặc định (câu liên hệ khi hết lượt)
 - `builder/scripts/copy-assets.mjs`: chép `player/`, Excel mẫu, logo vào `builder/public/` (thư mục sinh ra, **không sửa tay**)
 
@@ -66,7 +67,7 @@ Cấu trúc repo còn lại:
 
 ```
 docs/                      HANDOFF (bối cảnh, quyết định), BUILDER_SPEC, file này
-player/                    Player: index.html, player.js, player.css, scorm12.js, logo.png, fonts/, pdfjs/
+player/                    Player: index.html, player.js, player.css, scorm12.js, retake.js (mã thi lại), logo.png, fonts/, pdfjs/
 brand/                     logo Coteccons gốc (trắng cho nền tối, màu cho nền sáng)
 templates/                 Excel mẫu trống cho trainer
 demo-course/               khóa demo: ATLD-DEMO.xlsx + videos/ (3 video 55 giây có đồng hồ) + docs/ (3 PDF)
@@ -146,6 +147,7 @@ Với 3 file này: sửa ít nhất có thể, thêm test cho đúng trường h
 - **Khóa chỉ có video / chỉ có bài kiểm tra (từ 11/11/2026):** sheet Câu hỏi trống = không pop-up, không bài thi, xem hết video là `completed`. Sheet Video trống được phép khi khóa Bắt buộc có ít nhất 1 câu `CUOI KHOA` (khóa chỉ có bài thi): `course.js` cảnh báo "Sheet Video trống", báo lỗi nếu còn dòng POPUP hoặc dòng Chương; không video và không câu CUOI KHOA (hoặc khóa Tham khảo không video) thì báo lỗi. Player: không video → `firstOpen()` trả về `"quiz"`, mở thẳng bài thi, không có nút "Xem lại video".
 - **Test khóa Tham khảo:** `tests/test_player.py` chép gói demo sang `out/test/course-ref/`, bật `reference` trong `course.js` rồi mở `lms.html?course=course-ref`. Khóa chỉ có video (`course-video-only`) và chỉ có bài thi (`course-quiz-only`) test cùng cách, qua hàm `variant()`.
 - **Pop-up (từ 03/11/2026):** sai thì chọn lại tới khi đúng, không lùi video. Đúng thì lưu ngay vào `suspend_data`; câu có giải thích chờ học viên bấm "Tiếp tục xem", câu không có thì video tự chạy sau 1,5 giây.
+- **Mã thi lại (từ 16/12/2026):** `player/retake.js` là nguồn duy nhất của công thức, dùng ở 3 nơi: Player (`window.RETAKE`), trang `ma-thi-lai.html` (nạp bằng thẻ `<script>` thường; Vite báo "can't be bundled without type=module" là bình thường) và test `builder/tests/retake.test.mjs` (nạp bằng `require`). **Đổi SALT hay bảng chữ trong `retake.js` thì mọi mã đã cấp không còn đúng** với gói xuất sau đó; test "mã cố định" sẽ đỏ để nhắc. Mã gắn với `C.id` (Mã khóa) và `cmi.core.student_id`; không có mã học viên (LMS không gửi) thì không hiện ô nhập mã. Mã đúng: mọi video `xong`, mọi pop-up tính đã trả lời, `a = 0`, `q = 0`, `r = lần cấp`, status `incomplete`. Gói nhớ lần cấp cao nhất đã dùng (`r`) nên mã lần trước báo "đã được dùng". LMS giả lập: xem thử dùng mã học viên `XEMTHU`, `tests/lms.html` dùng `100234`.
 - **Excel bản cũ của Alex:** công thức trong hướng dẫn viết bằng dấu `;`.
 
 ## 9. Định nghĩa "xong" cho mỗi thay đổi
