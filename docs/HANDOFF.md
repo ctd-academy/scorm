@@ -71,7 +71,7 @@
 | 15 | Code ở **GitHub tài khoản team** (`ctd-academy/scorm`); host trên **GitHub Pages** | ✅ |
 | 16 | **Không dùng Lovable** cho phần lõi; xây bằng Claude Code | ✅ |
 | 17 | IT chưa thấy chặn gì (27/10) | ✅ |
-| 18 | Logo mặc định trong Player: **logo Coteccons bản trắng** (`player/logo.png`); liên hệ khi hết lượt: **Mr. Minh (minhvt02@coteccons.vn) hoặc cta@coteccons.vn** (sửa ở `builder/src/defaults.json`) | ✅ |
+| 18 | Logo mặc định trong Player: **logo Coteccons bản trắng** (`player/logo.png`); liên hệ khi hết lượt: **Mr. Minh (minhvt01@coteccons.vn) hoặc cta@coteccons.vn** (sửa ở `builder/src/defaults.json`) | ✅ |
 | 19 | **Một động cơ đóng gói** dùng chung cho website và dòng lệnh (`builder/scripts/build-scorm.mjs`); bỏ bản Python `build_scorm.py`. GitHub tự chạy toàn bộ test (logic, Player, giao diện) mỗi lần đổi code (28/10) | ✅ |
 | 20 | **Hai loại khóa** (05/11/2026), chọn ở dòng "Loại khóa" sheet Thông tin khóa. **Bắt buộc** (mặc định, để trống cũng vậy): luật #4–#9 như trên. **Tham khảo** (tài liệu hướng dẫn): mở bài nào cũng được, tua tự do, chuyển tab không dừng, không pop-up, không bài thi, **mở khóa là báo `completed`**. Vẫn tối đa 2x, tài liệu PDF vẫn không tải/in | ✅ |
 | 21 | **Chương** theo từng video (05/11/2026, sheet "Chương", không bắt buộc): danh sách dưới video, bấm để nhảy tới đoạn đó. Khóa Bắt buộc chỉ bấm được chương đã xem tới. Nhập giống pop-up: đặt mốc + gõ tên trên Builder bước 2, copy dán vào Excel. **Không làm** vạch chương trên thanh tua (phải tự vẽ lại bộ điều khiển video) và thanh chương riêng: để sau nếu cần | ✅ |

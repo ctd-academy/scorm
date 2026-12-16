@@ -211,9 +211,10 @@ with sync_playwright() as p:
 
     # ---- C2. Mã thi lại: hết lượt -> L&OD cấp mã theo mã học viên -> được lại đủ lượt, không xem lại video
     code = lambda sid, n: f.evaluate("([s, n]) => RETAKE.make('ATLD-DEMO', s, n)", [sid, n])
-    check("Mã thi lại: màn hết lượt hiện mã học viên, mã khóa và ô nhập mã",
-          f.inner_text("#rtStudent") == "100234" and f.inner_text("#rtCourse") == "ATLD-DEMO" and f.is_visible("#rtCode"),
-          (f.inner_text("#rtStudent"), f.inner_text("#rtCourse")))
+    box = f.inner_text("#lockedBox")
+    check("Mã thi lại: màn hết lượt có 1 khung gồm câu liên hệ (Mr. Minh), nhắc chụp màn hình, mã nhân viên, mã khóa; dưới là ô nhập mã",
+          "minhvt01@coteccons.vn" in box and "cấp mã thi lại" in box and "chụp màn hình này" in box
+          and f.inner_text("#rtStudent") == "100234" and f.inner_text("#rtCourse") == "ATLD-DEMO" and f.is_visible("#rtCode"), box)
     f.fill("#rtCode", "ABC-DEF"); f.click("#rtGo")
     check("Mã thi lại: mã sai -> báo không đúng, vẫn khóa", "không đúng" in f.inner_text("#rtMsg") and store()["cmi.core.lesson_status"] == "failed")
     f.fill("#rtCode", code("100235", 1)); f.press("#rtCode", "Enter")
@@ -247,7 +248,7 @@ with sync_playwright() as p:
     f.evaluate("() => { const v = document.getElementById('vid'); v.muted = true; v.play(); }"); time.sleep(0.8)
     f.click("#retakeLink")
     check("Mã thi lại: bấm dòng nhập mã -> mở hộp nhập mã, video dừng",
-          f.is_visible("#retakeDlg #rtCode") and f.evaluate("document.getElementById('vid').paused") and f.inner_text("#rtStudent") == "100234")
+          f.is_visible("#retakeDlg #rtCode") and f.evaluate("document.getElementById('vid').paused"))
     page.screenshot(path=SHOTS + "shot_retake_dialog.png")
     f.fill("#rtCode", "ABC-DEF"); f.click("#rtGo")
     check("Mã thi lại (hộp nhập): mã sai -> báo, hộp vẫn mở", "không đúng" in f.inner_text("#rtMsg") and f.is_visible("#retakeDlg"))

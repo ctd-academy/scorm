@@ -90,9 +90,10 @@ builder/tests/             test logic (Node), golden/ATLD-DEMO.json = gói mẫu
 
 ## 6. Việc hay gặp
 
-**Đổi câu liên hệ khi hết lượt** (ví dụ người phụ trách L&OD thay đổi)
+**Đổi câu liên hệ khi hết lượt** (ví dụ người phụ trách L&OD thay đổi). Câu "📸 Vui lòng chụp màn hình này…" và 2 mã (nhân viên, khóa) do Player tự in (`lockedBox()` trong `player.js`), không nằm trong câu liên hệ
 - Sửa `builder/src/defaults.json`.
 - Chạy `python3 tools/make_template.py` để Excel mẫu và Excel demo dùng câu mới.
+- Excel mẫu điền sẵn câu này vào ô, nên khóa làm bằng Excel mẫu cũ vẫn giữ câu cũ (16/12/2026: đổi email Mr. Minh thành `minhvt01`, "để được cấp mã thi lại"): muốn đổi thì sửa ô trong Excel của khóa rồi xuất lại.
 - Câu này chỉ là mặc định: khóa nào ghi riêng ở sheet "Thông tin khóa" thì dùng câu của khóa đó. Gói đã xuất trước đây không tự đổi, phải xuất lại.
 
 **Đổi một luật học trong Player** (tua, tốc độ, pop-up, bài thi, chương, khóa Tham khảo)
