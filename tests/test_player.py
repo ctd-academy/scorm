@@ -209,6 +209,62 @@ with sync_playwright() as p:
     check("Tải lại vẫn khóa bài thi (không có nút Bắt đầu)", f.evaluate("!document.getElementById('startQuiz')"))
     page.screenshot(path=SHOTS + "shot_locked.png")
 
+    # ---- C2. Mã thi lại: hết lượt -> L&OD cấp mã theo mã học viên -> được lại đủ lượt, không xem lại video
+    code = lambda sid, n: f.evaluate("([s, n]) => RETAKE.make('ATLD-DEMO', s, n)", [sid, n])
+    check("Mã thi lại: màn hết lượt hiện mã học viên, mã khóa và ô nhập mã",
+          f.inner_text("#rtStudent") == "100234" and f.inner_text("#rtCourse") == "ATLD-DEMO" and f.is_visible("#rtCode"),
+          (f.inner_text("#rtStudent"), f.inner_text("#rtCourse")))
+    f.fill("#rtCode", "ABC-DEF"); f.click("#rtGo")
+    check("Mã thi lại: mã sai -> báo không đúng, vẫn khóa", "không đúng" in f.inner_text("#rtMsg") and store()["cmi.core.lesson_status"] == "failed")
+    f.fill("#rtCode", code("100235", 1)); f.press("#rtCode", "Enter")
+    check("Mã thi lại: mã của học viên khác -> không đúng", "không đúng" in f.inner_text("#rtMsg") and not f.is_visible("#startQuiz"))
+    f.fill("#rtCode", code("100234", 1).lower().replace("-", " ")); f.click("#rtGo"); time.sleep(0.3)
+    st = store(); sd = json.loads(st["cmi.suspend_data"])
+    check("Mã thi lại: mã đúng (gõ thường, có khoảng trắng) -> incomplete, đủ 3 lượt, mở bài thi",
+          st["cmi.core.lesson_status"] == "incomplete" and sd["a"] == 0 and sd["q"] == 0 and sd["r"] == 1 and f.is_visible("#startQuiz")
+          and "3/3" in f.inner_text(".info"), (st["cmi.core.lesson_status"], sd))
+    page.screenshot(path=SHOTS + "shot_retake_ok.png")
+    for k in range(3):
+        f.click("#startQuiz"); time.sleep(0.2)
+        f.evaluate(ANSWER_JS, False); f.click("#submitQuiz"); time.sleep(0.3)
+        if k < 2: f.click("#retry")
+    check("Mã thi lại: rớt tiếp 3 lần -> lại failed, có ô nhập mã ngay trên màn kết quả",
+          store()["cmi.core.lesson_status"] == "failed" and f.is_visible("#rtCode"))
+    f.fill("#rtCode", code("100234", 1)); f.click("#rtGo")
+    check("Mã thi lại: dùng lại mã cũ -> báo đã được dùng", "đã được dùng" in f.inner_text("#rtMsg") and store()["cmi.core.lesson_status"] == "failed",
+          f.inner_text("#rtMsg"))
+    f.fill("#rtCode", code("100234", 2)); f.click("#rtGo"); time.sleep(0.3)
+    f.click("#startQuiz"); f.evaluate(ANSWER_JS, True); f.click("#submitQuiz"); time.sleep(0.3)
+    st = store()
+    check("Mã thi lại: mã lần cấp 2 dùng được, thi đạt -> passed", st["cmi.core.lesson_status"] == "passed" and json.loads(st["cmi.suspend_data"])["r"] == 2,
+          st["cmi.core.lesson_status"])
+    # L&OD đăng ký lại: dữ liệu cũ bị xóa, khóa mở từ bài 1 -> nhập mã ở mục lục, vào thẳng bài thi
+    # (kết thúc phiên trước rồi mới xóa: khi tải lại, LMS giả lập không lưu lại dữ liệu cũ)
+    page.evaluate("document.getElementById('f').contentWindow.dispatchEvent(new Event('pagehide'))"); time.sleep(0.3)
+    page.evaluate("sessionStorage.clear()"); page.reload(); time.sleep(1.5); f = frame(page)
+    check("Mã thi lại: học viên mới vào khóa thấy dòng nhập mã ở cuối mục lục", f.is_visible("#retakeLink") and f.evaluate("!!document.getElementById('vid')"))
+    f.wait_for_function("document.getElementById('vid').readyState >= 1", timeout=10000)
+    f.evaluate("() => { const v = document.getElementById('vid'); v.muted = true; v.play(); }"); time.sleep(0.8)
+    f.click("#retakeLink")
+    check("Mã thi lại: bấm dòng nhập mã -> mở hộp nhập mã, video dừng",
+          f.is_visible("#retakeDlg #rtCode") and f.evaluate("document.getElementById('vid').paused") and f.inner_text("#rtStudent") == "100234")
+    page.screenshot(path=SHOTS + "shot_retake_dialog.png")
+    f.fill("#rtCode", "ABC-DEF"); f.click("#rtGo")
+    check("Mã thi lại (hộp nhập): mã sai -> báo, hộp vẫn mở", "không đúng" in f.inner_text("#rtMsg") and f.is_visible("#retakeDlg"))
+    f.click("#rtClose")
+    check("Mã thi lại (hộp nhập): bấm Đóng -> đóng, vẫn ở bài 1", not f.evaluate("!!document.getElementById('retakeDlg')") and f.evaluate("!!document.getElementById('vid')"))
+    f.click("#retakeLink"); f.fill("#rtCode", code("100234", 1)); f.click("#rtGo"); time.sleep(0.3)
+    st = store(); sd = json.loads(st["cmi.suspend_data"])
+    check("Mã thi lại (hộp nhập): mã đúng -> mọi video tính đã xem, vào thẳng bài thi, đủ 3 lượt, mục lục hết dòng nhập mã",
+          all(v[2] == 1 for v in sd["v"]) and sd["r"] == 1 and f.is_visible("#startQuiz") and "3/3" in f.inner_text(".info")
+          and not f.evaluate("!!document.getElementById('retakeDlg')") and not f.is_visible("#retakeLink")
+          and f.evaluate("document.querySelectorAll('#tocList li.done').length") == 3 and st["cmi.core.lesson_status"] == "incomplete", sd)
+    f.click("#tocList li:first-child button"); time.sleep(0.3)
+    f.wait_for_function("document.getElementById('vid').readyState >= 1", timeout=10000)
+    f.evaluate("() => { const v = document.getElementById('vid'); v.muted = true; v.currentTime = 50; }"); time.sleep(0.6)
+    check("Mã thi lại: xem lại video được tua tự do (đã tính là xem hết)", f.evaluate("document.getElementById('vid').currentTime") >= 49,
+          f.evaluate("document.getElementById('vid').currentTime"))
+
     # ---- D. Mobile
     m = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
     mp = m.new_page(); mp.goto("http://localhost:8765/course/index.html"); time.sleep(1.5)
@@ -297,6 +353,7 @@ with sync_playwright() as p:
     rf = rp.frames[1]
     rstore = lambda: rp.evaluate("lmsStore()")
     check("Tham khảo: mở khóa là completed", rstore()["cmi.core.lesson_status"] == "completed", rstore()["cmi.core.lesson_status"])
+    check("Tham khảo: không có dòng nhập mã thi lại", not rf.evaluate("!!document.getElementById('retakeLink')"))
     check("Tham khảo: mọi bài đều mở, không có bài kiểm tra",
           rf.evaluate("document.querySelectorAll('#tocList li').length") == 3 and rf.evaluate("document.querySelectorAll('#tocList li.locked, #tocList li.quiz').length") == 0)
     check("Tham khảo: không hiện % hoàn thành", not rf.is_visible(".hdr .pct"))
@@ -365,6 +422,7 @@ with sync_playwright() as p:
     check("Chỉ video: ban đầu incomplete, mục lục 3 bài, không có bài kiểm tra",
           vstore()["cmi.core.lesson_status"] == "incomplete" and vf.evaluate("document.querySelectorAll('#tocList li').length") == 3
           and vf.evaluate("!document.querySelector('#tocList li.quiz')") and "0/3 phần" in vf.inner_text("#tocLabel"), vf.inner_text("#tocLabel"))
+    check("Chỉ video: không có dòng nhập mã thi lại", not vf.evaluate("!!document.getElementById('retakeLink')"))
     check("Chỉ video: bài 2 vẫn khóa (học tuần tự)", vf.evaluate("document.querySelectorAll('#tocList li')[1].classList.contains('locked')"))
     check("Chỉ video: không có nút tài liệu", vf.evaluate("!document.getElementById('docBtn')"))
     vf.evaluate("() => { const S = window.__ctd.S; S.v[0][2] = 1; S.v[1][2] = 1; window.__ctd.go(2); }")

@@ -106,3 +106,21 @@ table.placed td, table.placed th { padding: 4px 8px; }
 .pv-tools { display: flex; gap: 8px; margin: 14px 0 8px; }
 .pv-tools .btn { min-width: 0; }
 .pv-frame { width: 100%; height: max(560px, 75vh); border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+
+/* ---- Trang tạo mã thi lại (ma-thi-lai.html) */
+.hdr-links { display: flex; gap: 10px; }
+.retake-page main { max-width: 760px; }
+.rt-form { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-top: 14px; }
+.rt-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--navy); }
+.rt-form input { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; width: 190px; }
+.rt-form input[type=number] { width: 90px; }
+.rt-form .btn { min-width: 0; padding: 10px 22px; }
+.rt-err { color: var(--bad); font-weight: 600; min-height: 1em; margin: 10px 0 0; }
+.rt-out { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 16px; }
+.rt-out h3 { font-size: 14px; color: var(--navy); margin: 18px 0 6px; }
+.rt-out h3 small { font-weight: 400; color: var(--gray2); }
+.rt-out textarea { width: 100%; font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; margin-bottom: 6px; }
+.rt-out .btn { min-width: 0; }
+.rt-code { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; background: var(--teal-soft); border-radius: 10px; padding: 14px 18px; }
+.rt-code small { color: var(--gray2); }
+.rt-code b { font-size: 30px; letter-spacing: .12em; color: var(--navy); flex: 1; }

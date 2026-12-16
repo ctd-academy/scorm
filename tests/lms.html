@@ -3,7 +3,7 @@
 <script>
 var store = JSON.parse(sessionStorage.getItem("lms") || "{}");
 if (!store["cmi.core.lesson_status"]) store["cmi.core.lesson_status"]="not attempted";
-store["cmi.core.student_name"]="Nguyen, Test";
+store["cmi.core.student_name"]="Nguyen, Test";store["cmi.core.student_id"]="100234";
 window.lmsLog=[];
 window.API={
  LMSInitialize:function(){lmsLog.push("init");return "true"},

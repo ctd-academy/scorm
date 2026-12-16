@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tạo mã thi lại – Coteccons SCORM Builder</title>
+  <link rel="icon" href="data:,">
+</head>
+<!--
+  L&OD tạo mã thi lại cho học viên đã hết lượt thi. Công thức tạo mã nằm ở player/retake.js
+  (dùng chung với Player), nạp từ bản chép trong public/player/. Không lưu, không gửi gì đi đâu.
+-->
+<body class="retake-page">
+  <header class="hdr">
+    <a href="./"><img class="logo" src="./assets/coteccons-logo-white.png" alt="Coteccons"></a>
+    <span class="sep"></span>
+    <div class="ttl"><b>Tạo mã thi lại</b><small>Cho học viên đã dùng hết lượt làm bài</small></div>
+    <a class="hdr-guide" href="./">← Về Builder</a>
+  </header>
+
+  <main>
+    <section class="step">
+      <p class="intro">Học viên hết lượt sẽ thấy <b>Mã nhân viên</b> và <b>Mã khóa</b> trên màn hình bài kiểm tra, gửi cho L&amp;OD.
+        Nhập 2 mã đó vào đây để tạo mã thi lại. Học viên nhập đúng mã thì được làm lại bài kiểm tra với <b>đủ số lượt</b>, không phải xem lại video.</p>
+      <div class="rt-form">
+        <label>Mã khóa<input id="rtCourse" autocomplete="off" spellcheck="false" placeholder="VD: ATLD-01"></label>
+        <label>Mã nhân viên<input id="rtStudent" autocomplete="off" spellcheck="false" placeholder="VD: 100234"></label>
+        <label>Lần cấp<input id="rtN" type="number" min="1" max="50" value="1"></label>
+        <button class="btn" id="rtMake">Tạo mã</button>
+      </div>
+      <p class="note">Lần cấp: lần đầu cấp cho học viên này ở khóa này là <b>1</b>. Học viên dùng mã rồi vẫn rớt hết lượt thì cấp tiếp với lần cấp <b>2</b>, <b>3</b>… Mỗi mã chỉ dùng được 1 lần.</p>
+      <p class="rt-err" id="rtErr"></p>
+
+      <div class="rt-out" id="rtOut" hidden>
+        <div class="rt-code"><small>Mã thi lại</small><b id="rtCode"></b><button class="btn btn-ghost" id="rtCopy">Sao chép mã</button></div>
+        <h3>Tin nhắn gửi học viên</h3>
+        <textarea id="rtMsg" rows="3" readonly></textarea>
+        <button class="btn btn-ghost" id="rtCopyMsg">Sao chép tin nhắn</button>
+        <h3>Dòng cho file Excel theo dõi <small>(Ngày · Mã khóa · Mã nhân viên · Lần cấp · Mã)</small></h3>
+        <textarea id="rtLog" rows="1" readonly></textarea>
+        <button class="btn btn-ghost" id="rtCopyLog">Sao chép dòng</button>
+        <p class="note">Builder không lưu lại mã đã cấp. Dán dòng trên vào file Excel theo dõi của L&amp;OD để biết ai đã được thi lại mấy lần.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="./player/retake.js"></script>
+  <script type="module" src="./src/retake-page.js"></script>
+</body>
+</html>

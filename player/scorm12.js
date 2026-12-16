@@ -26,6 +26,7 @@
     try { data = JSON.parse(localStorage.getItem(key) || "{}"); } catch (e) { data = {}; }
     if (!data["cmi.core.lesson_status"]) data["cmi.core.lesson_status"] = "not attempted";
     if (!data["cmi.core.student_name"]) data["cmi.core.student_name"] = "Học viên, Xem thử";
+    if (!data["cmi.core.student_id"]) data["cmi.core.student_id"] = "XEMTHU";
     function save() { try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {} }
     this.LMSInitialize = function () { return "true"; };
     this.LMSGetValue = function (k) { return data[k] !== undefined ? String(data[k]) : ""; };

@@ -138,6 +138,31 @@ with sync_playwright() as p:
     check("Hướng dẫn: điện thoại không tràn ngang", gp.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
     gp.close()
 
+    # ---- Trang tạo mã thi lại (mã phải khớp với Player: cùng player/retake.js)
+    check("Có nút Mã thi lại ở đầu trang", page.get_attribute("#retakeLink", "href") == "./ma-thi-lai.html")
+    rp = b.new_page(viewport={"width": 1366, "height": 768})
+    r404 = []
+    rp.on("response", lambda r: r404.append(r.url) if r.status >= 400 else None)
+    rp.on("pageerror", lambda e: r404.append(str(e)))
+    rp.goto(URL + "ma-thi-lai.html"); rp.wait_for_load_state("networkidle")
+    rp.click("#rtMake")
+    check("Mã thi lại: chưa nhập Mã khóa -> báo lỗi, chưa hiện mã", "Chưa nhập Mã khóa" in rp.inner_text("#rtErr") and rp.locator("#rtOut").is_hidden())
+    rp.fill("#rtCourse", "atld demo"); rp.click("#rtMake")
+    check("Mã thi lại: Mã khóa có khoảng trắng -> báo lỗi", "chữ không dấu" in rp.inner_text("#rtErr"))
+    rp.fill("#rtCourse", "atld-demo"); rp.click("#rtMake")
+    check("Mã thi lại: chưa nhập Mã nhân viên -> báo lỗi", "Chưa nhập Mã nhân viên" in rp.inner_text("#rtErr"))
+    rp.fill("#rtStudent", "100234"); rp.press("#rtStudent", "Enter")
+    check("Mã thi lại: tạo đúng mã (giống test logic), Mã khóa tự viết hoa",
+          rp.inner_text("#rtCode") == "T82-XUF" and rp.input_value("#rtCourse") == "ATLD-DEMO" and not rp.inner_text("#rtErr"), rp.inner_text("#rtCode"))
+    check("Mã thi lại: có tin nhắn gửi học viên và dòng cho file theo dõi",
+          "T82-XUF" in rp.input_value("#rtMsg") and rp.input_value("#rtLog").split("\t")[1:] == ["ATLD-DEMO", "100234", "1", "T82-XUF"], rp.input_value("#rtLog"))
+    rp.fill("#rtN", "2"); rp.click("#rtMake")
+    check("Mã thi lại: lần cấp 2 ra mã khác", rp.inner_text("#rtCode") != "T82-XUF" and not r404, (rp.inner_text("#rtCode"), r404))
+    rp.screenshot(path=SHOTS + "0_retake_page.png")
+    rp.set_viewport_size({"width": 390, "height": 844})
+    check("Mã thi lại: điện thoại không tràn ngang", rp.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
+    rp.close()
+
     check("Bước 2, 3 khóa khi chưa chọn thư mục", all("locked" in page.get_attribute(f"#step{i}", "class") for i in (2, 3)))
     check("Chưa chọn thư mục: chưa hiện thanh Kiểm tra lại", page.locator("#topbar").is_hidden())
     page.set_input_files("#folder", DEMO)  # chỉ chọn thư mục: Builder tự tìm ATLD-DEMO.xlsx

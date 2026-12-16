@@ -1,9 +1,9 @@
 # HANDOFF – Dự án Coteccons SCORM Builder
 
-> Cập nhật: 05/11/2026 · Chủ dự án: Alex (L&OD Team Lead, Coteccons)
+> Cập nhật: 16/12/2026 · Chủ dự án: Alex (L&OD Team Lead, Coteccons)
 > Bản này đi kèm repo. Spec Builder web: `docs/BUILDER_SPEC.md`. Hướng dẫn cho người phát triển: `docs/DEV.md`. Hướng dẫn cho Claude Code: `CLAUDE.md`. Hướng dẫn cho trainer: trang https://ctd-academy.github.io/scorm/huong-dan.html (nguồn `builder/huong-dan.html`).
 
-**Tóm tắt tình trạng (05/11/2026):** Player và Builder đã chạy trên https://ctd-academy.github.io/scorm/, có thêm loại khóa Tham khảo, chương và trang hướng dẫn cho trainer. Toàn bộ test tự động đạt. **Chưa dùng thật:** còn chờ pilot trên Workday sandbox, thử Edge, trainer đọc thử hướng dẫn (mục 11).
+**Tóm tắt tình trạng (05/11/2026):** Player và Builder đã chạy trên https://ctd-academy.github.io/scorm/, có thêm loại khóa Tham khảo, chương và trang hướng dẫn cho trainer. Toàn bộ test tự động đạt. **16/12/2026:** Alex đã chạy gói trên Workday, Workday ghi nhận hoàn thành; thêm **mã thi lại** (quyết định #23). **Chưa dùng thật:** còn chờ pilot trên Workday sandbox, thử Edge, trainer đọc thử hướng dẫn (mục 11).
 
 **Ký hiệu trạng thái:** ✅ Đã chốt · 🟡 Đề xuất, chờ Alex chốt · ❓ Còn mở, cần hỏi Workday/IT
 
@@ -75,6 +75,7 @@
 | 19 | **Một động cơ đóng gói** dùng chung cho website và dòng lệnh (`builder/scripts/build-scorm.mjs`); bỏ bản Python `build_scorm.py`. GitHub tự chạy toàn bộ test (logic, Player, giao diện) mỗi lần đổi code (28/10) | ✅ |
 | 20 | **Hai loại khóa** (05/11/2026), chọn ở dòng "Loại khóa" sheet Thông tin khóa. **Bắt buộc** (mặc định, để trống cũng vậy): luật #4–#9 như trên. **Tham khảo** (tài liệu hướng dẫn): mở bài nào cũng được, tua tự do, chuyển tab không dừng, không pop-up, không bài thi, **mở khóa là báo `completed`**. Vẫn tối đa 2x, tài liệu PDF vẫn không tải/in | ✅ |
 | 21 | **Chương** theo từng video (05/11/2026, sheet "Chương", không bắt buộc): danh sách dưới video, bấm để nhảy tới đoạn đó. Khóa Bắt buộc chỉ bấm được chương đã xem tới. Nhập giống pop-up: đặt mốc + gõ tên trên Builder bước 2, copy dán vào Excel. **Không làm** vạch chương trên thanh tua (phải tự vẽ lại bộ điều khiển video) và thanh chương riêng: để sau nếu cần | ✅ |
+| 23 | **Mã thi lại** (16/12/2026): học viên hết lượt thấy mã nhân viên (`cmi.core.student_id` Workday gửi vào, Alex xác nhận là MSNV) và mã khóa trên màn bài thi, gửi L&OD. L&OD tạo mã 6 ký tự trên Builder (nút "🔑 Mã thi lại", trang `ma-thi-lai.html`) theo mã khóa + mã học viên + lần cấp. Nhập đúng mã: tính như đã xem hết video và **được lại đủ số lượt**, không phải học lại. Mã chỉ dùng cho đúng người, đúng khóa, mỗi mã 1 lần. Nhập được ở màn hết lượt hoặc dòng "Đã có mã thi lại?" cuối mục lục (khi L&OD đăng ký lại và khóa mở từ đầu). Không mật khẩu, không lưu mã đã cấp (L&OD tự ghi file Excel theo dõi). Chấp nhận rủi ro người rành kỹ thuật đọc mã nguồn để tự tạo mã | ✅ |
 | 22 | **Hướng dẫn cho trainer là trang web trong Builder** (05/11/2026, thay cho file Markdown 1 trang): nút "📖 Hướng dẫn" ở đầu Builder. Đi từ đơn giản tới chi tiết: 4 bước lớn → bấm từng bước xem việc cần làm → "Tra cứu khi cần" (đóng sẵn). In được. Sửa Builder, cột Excel, thông báo lỗi hay luật học thì sửa trang này cho khớp | ✅ |
 
 ## 5. Đã xây xong: Player v1
@@ -93,7 +94,8 @@
 - **Lưu bài làm dở** (11/11/2026, Alex chọn): đáp án lưu sau mỗi câu; đóng cửa sổ/mất mạng thì mở lại làm tiếp **đúng lượt đó**, cùng đề, đồng hồ chạy theo giờ thật (quá hạn thì tự nộp khi mở lại). Rời bài thi để xem video trong khóa thì mất lượt. Bài trên 20 câu: dãy ô số thu gọn, có nút "Tới câu chưa làm". **Cần thử trên Workday sandbox:** bài làm ~1 tiếng có bị ngắt phiên không
 - Khóa không có câu hỏi cuối khóa → hoàn thành khi xem hết video
 - Khóa không có video (chỉ có câu CUOI KHOA, từ 11/11/2026) → mở thẳng bài kiểm tra; đạt `passed`, hết lượt `failed`
-- Chế độ "Xem thử" khi mở ngoài LMS, có nút xóa tiến độ
+- **Mã thi lại** (quyết định #23): hết lượt → nhập mã L&OD cấp → lại đủ lượt, không xem lại video; status từ `failed` về `incomplete`, thi đạt thì `passed`
+- Chế độ "Xem thử" khi mở ngoài LMS, có nút xóa tiến độ (mã học viên giả: `XEMTHU`)
 - **Tài liệu PDF theo từng video** (không bắt buộc, thường là slide): nút "📄 Tài liệu" mở cột bên phải video, **video vẫn chạy** để xem song song; điện thoại thì nằm dưới video. Vẽ bằng PDF.js nên không có nút tải/in và chạy được trên iPhone. Ẩn khi làm bài thi. Không in tên học viên (Alex chốt). Chấp nhận rủi ro người rành máy tải được file PDF
 
 **Dữ liệu gửi về Workday (SCORM 1.2):**
@@ -103,10 +105,10 @@
 | `cmi.core.lesson_status` | incomplete khi đang học hoặc rớt nhưng còn lượt · passed · failed (hết lượt) · completed (khóa không thi; khóa Tham khảo: ngay khi mở) |
 | `cmi.core.score.raw` (min 0, max 100) | điểm cao nhất |
 | `cmi.core.lesson_location` | số thứ tự video hoặc "quiz" |
-| `cmi.suspend_data` | JSON gọn: `{v:[[đã xem xa nhất, vị trí, xong]], p:[id pop-up đã đúng], a:số lượt, s:điểm cao nhất, q:0/1/2}` (giới hạn 4.096 ký tự) |
+| `cmi.suspend_data` | JSON gọn: `{v:[[đã xem xa nhất, vị trí, xong]], p:[id pop-up đã đúng], a:số lượt, s:điểm cao nhất, q:0/1/2, r:lần cấp mã thi lại đã dùng, w:lượt thi đang làm dở (chỉ có khi đang thi)}` (giới hạn 4.096 ký tự) |
 | `cmi.core.session_time`, `cmi.core.exit` | exit = "suspend" khi chưa xong, rỗng khi đạt/hết lượt. Khóa Tham khảo luôn "suspend" để lần sau mở lại đúng bài, đúng chỗ |
 
-**Đã kiểm tra:** 99/99 tình huống tự động (luật học, tài liệu PDF, chương, khóa Tham khảo, khóa chỉ video, khóa chỉ bài thi) trên Chrome (Playwright) qua LMS giả lập. Alex đã chạy thử gói demo trên **SCORM Cloud** (bản trước khi có chương và khóa Tham khảo): ổn. **Chưa thử trên SCORM Cloud/Workday:** khóa Tham khảo (báo `completed` ngay khi mở, kèm exit = "suspend") và chương.
+**Đã kiểm tra:** 114/114 tình huống tự động (luật học, tài liệu PDF, chương, khóa Tham khảo, khóa chỉ video, khóa chỉ bài thi, mã thi lại) trên Chrome (Playwright) qua LMS giả lập. Alex đã chạy thử gói demo trên **SCORM Cloud** (bản trước khi có chương và khóa Tham khảo): ổn. **Chưa thử trên SCORM Cloud/Workday:** khóa Tham khảo (báo `completed` ngay khi mở, kèm exit = "suspend") và chương.
 
 **Phát hiện khi test:** tua lại video chỉ đúng khi máy chủ hỗ trợ tải từng phần (HTTP Range). Workday và SCORM Cloud thuộc loại này.
 
@@ -126,7 +128,7 @@ Mỗi khóa = 1 file Excel chép từ **template chuẩn, trống** `templates/M
 
 Xem `docs/BUILDER_SPEC.md`. Tóm tắt: website tĩnh 5 bước (chọn thư mục khóa → đặt pop-up và chương → kiểm tra → xem thử → xuất), xử lý hoàn toàn trên trình duyệt. Cùng code đóng gói với lệnh `builder/scripts/build-scorm.mjs`. Có trang hướng dẫn cho trainer (quyết định #22).
 
-**Test tự động** (`bash tests/run_all.sh`, GitHub chạy lại mỗi lần đổi code): 25 test logic · 99 test Player · 99 test giao diện Builder.
+**Test tự động** (`bash tests/run_all.sh`, GitHub chạy lại mỗi lần đổi code): 31 test logic · 114 test Player · 107 test giao diện Builder.
 
 **Tiến độ:** M1 ✅ (chọn file, đọc Excel + thư mục video, màn hình kiểm tra lỗi) · M2 ✅ (xuất zip SCORM streaming, thông tin Workday; khóa 1,5 GB xuất trong ~30 giây, RAM tăng ~150 MB) · M3 ✅ (đặt pop-up bằng nút bấm, xem thử bằng Player thật; sau đó đổi luồng: chọn thư mục 1 lần, tự tìm Excel, nút Kiểm tra lại, đặt pop-up trước bước kiểm tra) · M3.3 ✅ (05/11: loại khóa Tham khảo, chương theo từng video) · M4 🟡 hướng dẫn trainer: đã lên web (`huong-dan.html`, nút "📖 Hướng dẫn"), chờ trainer đọc thử và thử Edge. Deploy tự động lên GitHub Pages khi `main` thay đổi.
 
@@ -159,6 +161,7 @@ Xem `docs/BUILDER_SPEC.md`. Tóm tắt: website tĩnh 5 bước (chọn thư m�
 ## 10. Rủi ro đang theo dõi
 
 - Workday không chặn được lần làm thứ 4 (rủi ro lớn nhất)
+- Mã thi lại (16/12/2026): Workday gửi vào **MSNV** ✅; Workday có nút **Retake** mở lại phần SCORM ✅. Còn phải thử: sau Retake tiến độ cũ còn không (còn: nhập mã ở màn bài thi; mất: nhập ở dòng cuối mục lục), và thi đạt sau khi nhập mã thì Workday có ghi nhận hoàn thành không. Nếu học viên tự bấm Retake được thì họ cũng tự có thêm lượt (phải học lại video): liên quan rủi ro "không chặn được lần làm thứ 4" ở trên
 - Khóa Tham khảo báo `completed` nhưng exit = "suspend": chuẩn SCORM cho phép, cần xem Workday hiển thị đúng "hoàn thành" và mở lại đúng chỗ
 - Xuất file lớn trên trình duyệt
 - App Workday mobile với SCORM
@@ -168,9 +171,10 @@ Xem `docs/BUILDER_SPEC.md`. Tóm tắt: website tĩnh 5 bước (chọn thư m�
 ## 11. Bước tiếp theo
 
 1. ~~Xây Builder web v1, deploy lên GitHub Pages~~ ✅ · ~~Alex thử gói demo trên SCORM Cloud~~ ✅ · ~~logo + liên hệ L&OD~~ ✅ · ~~loại khóa Tham khảo, chương~~ ✅ · ~~trang hướng dẫn trainer~~ ✅
-2. Thử Builder trên **Edge** (mới thử tự động trên Chrome/Chromium)
-3. Đưa 1 gói **khóa Tham khảo** lên SCORM Cloud hoặc Workday sandbox: báo hoàn thành ngay khi mở? mở lại đúng bài đang xem?
-4. 1–2 trainer **đọc thử trang hướng dẫn** và đóng gói 1 khóa nhỏ theo đó; chỉnh chỗ còn rối
-5. Alex dùng khóa thật để pilot (khóa nằm trên máy Alex, đóng gói bằng Builder ngay trên máy)
-6. Hỏi Workday các câu ở mục 8
-7. Pilot 3 khóa thật trên Workday sandbox; sau đó **bổ sung các bước cụ thể trên Workday** vào trang hướng dẫn (mục "Đưa lên Workday" hiện chỉ ghi chung)
+2. Thử **mã thi lại** trên Workday sandbox: 3 điểm ở mục 10
+3. Thử Builder trên **Edge** (mới thử tự động trên Chrome/Chromium)
+4. Đưa 1 gói **khóa Tham khảo** lên SCORM Cloud hoặc Workday sandbox: báo hoàn thành ngay khi mở? mở lại đúng bài đang xem?
+5. 1–2 trainer **đọc thử trang hướng dẫn** và đóng gói 1 khóa nhỏ theo đó; chỉnh chỗ còn rối
+6. Alex dùng khóa thật để pilot (khóa nằm trên máy Alex, đóng gói bằng Builder ngay trên máy)
+7. Hỏi Workday các câu ở mục 8
+8. Pilot 3 khóa thật trên Workday sandbox; sau đó **bổ sung các bước cụ thể trên Workday** vào trang hướng dẫn (mục "Đưa lên Workday" hiện chỉ ghi chung)
