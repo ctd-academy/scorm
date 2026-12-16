@@ -660,7 +660,7 @@
   function canRetake() { return HAS_QUIZ && !!STUDENT && !!window.RETAKE; }
 
   function retakeForm() {
-    var ids = '<div class="retake-ids"><span>Mã học viên: <b id="rtStudent">' + esc(STUDENT || "(không đọc được)") + "</b></span>" +
+    var ids = '<div class="retake-ids"><span>Mã nhân viên: <b id="rtStudent">' + esc(STUDENT || "(không đọc được)") + "</b></span>" +
       '<span>Mã khóa: <b id="rtCourse">' + esc(C.id) + "</b></span></div>";
     if (!canRetake()) return '<div class="retake"><p>Khi liên hệ, gửi kèm:</p>' + ids + "</div>";
     return '<div class="retake"><p>Khi liên hệ, gửi kèm (hoặc chụp màn hình này):</p>' + ids +

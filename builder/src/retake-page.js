@@ -14,7 +14,7 @@ function make() {
   const student = $("rtStudent").value.trim();
   const n = Number($("rtN").value);
   const err = !course ? "Chưa nhập Mã khóa." : !COURSE_ID.test(course) ? "Mã khóa chỉ có chữ không dấu, số, gạch ngang (-), gạch dưới (_)." :
-    !student ? "Chưa nhập Mã học viên." : !(Number.isInteger(n) && n >= 1 && n <= window.RETAKE.MAX) ? `Lần cấp phải từ 1 đến ${window.RETAKE.MAX}.` : "";
+    !student ? "Chưa nhập Mã nhân viên." : !(Number.isInteger(n) && n >= 1 && n <= window.RETAKE.MAX) ? `Lần cấp phải từ 1 đến ${window.RETAKE.MAX}.` : "";
   $("rtErr").textContent = err;
   $("rtOut").hidden = !!err;
   if (err) return;

@@ -150,7 +150,7 @@ with sync_playwright() as p:
     rp.fill("#rtCourse", "atld demo"); rp.click("#rtMake")
     check("Mã thi lại: Mã khóa có khoảng trắng -> báo lỗi", "chữ không dấu" in rp.inner_text("#rtErr"))
     rp.fill("#rtCourse", "atld-demo"); rp.click("#rtMake")
-    check("Mã thi lại: chưa nhập Mã học viên -> báo lỗi", "Chưa nhập Mã học viên" in rp.inner_text("#rtErr"))
+    check("Mã thi lại: chưa nhập Mã nhân viên -> báo lỗi", "Chưa nhập Mã nhân viên" in rp.inner_text("#rtErr"))
     rp.fill("#rtStudent", "100234"); rp.press("#rtStudent", "Enter")
     check("Mã thi lại: tạo đúng mã (giống test logic), Mã khóa tự viết hoa",
           rp.inner_text("#rtCode") == "T82-XUF" and rp.input_value("#rtCourse") == "ATLD-DEMO" and not rp.inner_text("#rtErr"), rp.inner_text("#rtCode"))
